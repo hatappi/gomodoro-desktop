@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Pomodoro } from "../../shared/types/gomodoro";
 
 export type UsePomodoroResult = {
@@ -124,8 +124,5 @@ export function usePomodoro(): UsePomodoroResult {
     }
   };
 
-  return useMemo(
-    () => ({ pomodoro, isLoading, error, start, pause, resume, stop, reset }),
-    [pomodoro, isLoading, error],
-  );
+  return { pomodoro, isLoading, error, start, pause, resume, stop, reset };
 }

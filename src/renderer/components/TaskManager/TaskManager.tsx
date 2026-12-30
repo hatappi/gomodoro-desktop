@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import {
   Box,
   Card,
@@ -101,21 +101,24 @@ export default function TaskManager({
     setEditDialogOpen(false);
   };
 
-  const handleDeleteTask = async (taskId: string) => {
-    const willDeleteTaskIndex = tasks.findIndex((task) => task.id === taskId);
-    const newSelectedTaskIndex =
-      willDeleteTaskIndex > 0
-        ? willDeleteTaskIndex - 1
-        : willDeleteTaskIndex + 1;
+  const handleDeleteTask = useCallback(
+    async (taskId: string) => {
+      const willDeleteTaskIndex = tasks.findIndex((task) => task.id === taskId);
+      const newSelectedTaskIndex =
+        willDeleteTaskIndex > 0
+          ? willDeleteTaskIndex - 1
+          : willDeleteTaskIndex + 1;
 
-    await onDeleteTask(taskId);
+      await onDeleteTask(taskId);
 
-    if (newSelectedTaskIndex >= 0 && newSelectedTaskIndex < tasks.length) {
-      setCurrentSelectedTaskId(tasks[newSelectedTaskIndex].id);
-    } else {
-      setCurrentSelectedTaskId(null);
-    }
-  };
+      if (newSelectedTaskIndex >= 0 && newSelectedTaskIndex < tasks.length) {
+        setCurrentSelectedTaskId(tasks[newSelectedTaskIndex].id);
+      } else {
+        setCurrentSelectedTaskId(null);
+      }
+    },
+    [tasks, onDeleteTask],
+  );
 
   const handleCreateDialogKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Enter") {
