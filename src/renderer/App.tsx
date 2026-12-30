@@ -68,6 +68,15 @@ export default function App(): React.ReactElement {
     };
   }, []);
 
+  // Go back to task selection when the pomodoro is reset, also from another client
+  useEffect(() => {
+    return window.electronAPI.onPomodoroEvent((event) => {
+      if (event === null) {
+        setShowTaskManager(true);
+      }
+    });
+  }, []);
+
   const canStart =
     (!pomodoro ||
       (pomodoro.state !== "ACTIVE" && pomodoro.state !== "PAUSED")) &&
@@ -106,7 +115,7 @@ export default function App(): React.ReactElement {
           }}
         >
           <Stack sx={{ width: "100%", maxWidth: "600px" }}>
-            {pomodoroError && pomodoroError !== "no current pomodoro" && (
+            {pomodoroError && (
               <Alert severity="error" sx={{ mb: 2 }}>
                 Pomodoro Error: {pomodoroError}
               </Alert>

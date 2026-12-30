@@ -32,8 +32,8 @@ const api = {
   resumePomodoro: () => invokeIpc<Pomodoro>(IPC_CHANNELS.RESUME_POMODORO),
   stopPomodoro: () => invokeIpc<Pomodoro>(IPC_CHANNELS.STOP_POMODORO),
   resetPomodoro: () => invokeIpc<Pomodoro>(IPC_CHANNELS.RESET_POMODORO),
-  onPomodoroEvent: (listener: (event: Pomodoro) => void) => {
-    const handler = (_: unknown, payload: Pomodoro) => listener(payload);
+  onPomodoroEvent: (listener: (event: Pomodoro | null) => void) => {
+    const handler = (_: unknown, payload: Pomodoro | null) => listener(payload);
     ipcRenderer.on(IPC_CHANNELS.POMODORO_EVENT, handler);
     return () =>
       ipcRenderer.removeListener(IPC_CHANNELS.POMODORO_EVENT, handler);
