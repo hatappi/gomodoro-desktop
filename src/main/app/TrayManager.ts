@@ -14,7 +14,6 @@ import type {
   PomodoroState,
   PomodoroPhase,
 } from "../../shared/types/gomodoro";
-import { ERROR_MESSAGES } from "../../shared/constants/errorMessages";
 import log from "electron-log/main";
 
 interface PomodoroConfig {
@@ -74,10 +73,6 @@ export default class TrayManager {
         this.refreshMenu();
       })
       .catch((error) => {
-        // Ignore "no current pomodoro" error since it usually happens on startup
-        if (error.message == ERROR_MESSAGES.NO_CURRENT_POMODORO) {
-          return;
-        }
         log.error("[TrayManager] Failed to get current pomodoro:", error);
       });
   }

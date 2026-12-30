@@ -59,6 +59,7 @@ export type EventTaskPayload = {
 export enum EventType {
   PomodoroCompleted = 'POMODORO_COMPLETED',
   PomodoroPaused = 'POMODORO_PAUSED',
+  PomodoroReset = 'POMODORO_RESET',
   PomodoroResumed = 'POMODORO_RESUMED',
   PomodoroStarted = 'POMODORO_STARTED',
   PomodoroStopped = 'POMODORO_STOPPED',

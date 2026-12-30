@@ -30,6 +30,7 @@ import {
   type DeleteTaskMutation,
   type DeleteTaskMutationVariables,
   EventCategory,
+  EventType,
 } from "../../shared/graphql/generated";
 import type {
   Pomodoro,
@@ -37,15 +38,29 @@ import type {
   Task,
 } from "../../shared/types/gomodoro";
 
+// Older gomodoro versions return this error instead of null when there is
+// no pomodoro. The CLI is installed separately, so it can be older than the app.
+const NO_CURRENT_POMODORO_ERROR = "no current pomodoro";
+
 export default class PomodoroService {
   constructor(private readonly gql: GraphQLService) {}
 
   public async getCurrentPomodoro(): Promise<Pomodoro | null> {
-    const data = await this.gql.query<
-      CurrentPomodoroQuery,
-      CurrentPomodoroQueryVariables
-    >(CurrentPomodoroDocument, {} as CurrentPomodoroQueryVariables);
-    const p = data.currentPomodoro;
+    const data = await this.gql
+      .query<
+        CurrentPomodoroQuery,
+        CurrentPomodoroQueryVariables
+      >(CurrentPomodoroDocument, {} as CurrentPomodoroQueryVariables)
+      .catch((error: unknown) => {
+        if (
+          error instanceof Error &&
+          error.message === NO_CURRENT_POMODORO_ERROR
+        ) {
+          return null;
+        }
+        throw error;
+      });
+    const p = data?.currentPomodoro;
     return p
       ? {
           id: p.id,
@@ -161,8 +176,9 @@ export default class PomodoroService {
     };
   }
 
+  /** Calls onEvent with null when the pomodoro is reset. */
   public subscribePomodoroEvents(
-    onEvent: (p: Pomodoro) => void,
+    onEvent: (p: Pomodoro | null) => void,
     onError?: (err: unknown) => void,
   ): () => void {
     const variables: OnPomodoroEventSubscriptionVariables = {
@@ -175,6 +191,11 @@ export default class PomodoroService {
       OnPomodoroEventDocument,
       variables,
       (data) => {
+        if (data.eventReceived?.eventType === EventType.PomodoroReset) {
+          onEvent(null);
+          return;
+        }
+
         const payload = data.eventReceived?.payload;
         if (!payload) {
           onError?.("Failed to get payload. payload not found.");

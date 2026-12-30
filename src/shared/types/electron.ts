@@ -21,7 +21,7 @@ export interface ElectronAPI {
   resumePomodoro: () => Promise<Pomodoro>;
   stopPomodoro: () => Promise<Pomodoro>;
   resetPomodoro: () => Promise<Pomodoro>;
-  onPomodoroEvent: (listener: (event: Pomodoro) => void) => () => void;
+  onPomodoroEvent: (listener: (event: Pomodoro | null) => void) => () => void;
   onShowTaskManager: (listener: () => void) => () => void;
 
   // Task management
