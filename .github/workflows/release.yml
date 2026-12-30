@@ -5,10 +5,7 @@ on:
     types: [published]
 
 permissions:
-  # To add the built application to the release, we need to write to the contents permission.
-  # https://www.electronforge.io/config/publishers/github#authentication
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
   build-darwin:
@@ -18,13 +15,16 @@ jobs:
       matrix:
         arch: [x64, arm64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "package.json"
-          cache: "npm"
+          # Do not restore a shared cache in a workflow that signs and publishes the app.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -39,7 +39,9 @@ jobs:
 
       - name: Generate App Store Connect API key file
         run: |
-          echo "${{ secrets.APPLE_API_KEY_BASE64 }}" | base64 -d > appstore-connect-api-key.p8
+          echo "$APPLE_API_KEY_BASE64" | base64 -d > appstore-connect-api-key.p8
+        env:
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
 
       - name: Build for ${{ matrix.arch }}
         run: npm run publish -- --dry-run --platform=darwin --arch=${{ matrix.arch }}
@@ -50,7 +52,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: build-darwin-${{ matrix.arch }}
           path: out/**/*
@@ -59,21 +61,28 @@ jobs:
     name: Create Release
     needs: [build-darwin]
     runs-on: ubuntu-latest
+    permissions:
+      # To add the built application to the release, we need to write to the contents permission.
+      # https://www.electronforge.io/config/publishers/github#authentication
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download all build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: build-*
           path: out
           merge-multiple: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: "package.json"
-          cache: "npm"
+          # Do not restore a shared cache in a workflow that signs and publishes the app.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
