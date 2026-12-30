@@ -85,7 +85,7 @@ GraphQL endpoints can be configured via environment variables:
 
 ## Integration Notes
 
-The app expects a compatible `gomodoro` CLI tool to be available in PATH for automatic backend server startup. The GraphQL schema should match the queries/mutations defined in `src/main/graphql/**.graphql`.
+The app expects a compatible `gomodoro` CLI tool to be available in the PATH of the user's login shell, `/opt/homebrew/bin`, `/usr/local/bin`, or `~/go/bin` for automatic backend server startup. The GraphQL schema should match the queries/mutations defined in `src/main/graphql/**.graphql`.
 
 ## Common Workflows
 

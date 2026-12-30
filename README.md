@@ -5,7 +5,7 @@ A desktop Pomodoro timer application built with Electron for macOS.
 ## Prerequisites
 
 - **macOS only**: This application is designed specifically for macOS systems
-- **gomodoro CLI**: You must have the [gomodoro CLI](https://github.com/hatappi/gomodoro) installed and set up on your system before running this desktop application
+- **gomodoro CLI**: You must have the [gomodoro CLI](https://github.com/hatappi/gomodoro) installed and set up on your system before running this desktop application. The app looks for it in the `PATH` of your login shell, then in `/opt/homebrew/bin`, `/usr/local/bin`, and `~/go/bin`
 
 ## Installation
 

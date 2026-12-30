@@ -5,10 +5,10 @@ import PomodoroService from "../services/PomodoroService";
 import TrayManager from "./TrayManager";
 import NotificationService from "../services/NotificationService";
 import { spawn, ChildProcess } from "child_process";
+import { cliEnv } from "./cliEnv";
 import { globalShortcut } from "electron";
 import log from "electron-log/main";
 
-const GOMODORO_CLI_PATH = "/usr/local/bin/gomodoro";
 const SERVER_START_TIMEOUT_MS = 10_000;
 
 export default class Application {
@@ -61,7 +61,8 @@ export default class Application {
   private async startServer(gql: GraphQLService): Promise<void> {
     const stopped = new AbortController();
 
-    const server = spawn(GOMODORO_CLI_PATH, ["serve"], {
+    const server = spawn("gomodoro", ["serve"], {
+      env: await cliEnv(),
       stdio: ["ignore", "ignore", "pipe"],
     });
     this.gomodoroCLIProcess = server;
