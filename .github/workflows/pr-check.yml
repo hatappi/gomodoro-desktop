@@ -39,6 +39,9 @@ jobs:
       - name: Check code formatting
         run: npm run format
 
+      - name: Run tests
+        run: npm test
+
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 15

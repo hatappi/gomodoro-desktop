@@ -8,6 +8,9 @@ import { spawn, ChildProcess } from "child_process";
 import { globalShortcut } from "electron";
 import log from "electron-log/main";
 
+const GOMODORO_CLI_PATH = "/usr/local/bin/gomodoro";
+const SERVER_START_TIMEOUT_MS = 10_000;
+
 export default class Application {
   private gql: GraphQLService | null = null;
   private pomodoroService: PomodoroService | null = null;
@@ -22,22 +25,7 @@ export default class Application {
 
     const ok = await this.gql.testReconnect(2);
     if (!ok) {
-      try {
-        this.gomodoroCLIProcess = spawn("/usr/local/bin/gomodoro", ["serve"], {
-          detached: false,
-          stdio: "pipe",
-        });
-
-        this.gomodoroCLIProcess.on("error", (error) => {
-          log.error("[Application] Failed to start gomodoro server:", error);
-        });
-
-        this.gomodoroCLIProcess.on("exit", () => {
-          this.gomodoroCLIProcess = null;
-        });
-      } catch (error) {
-        log.error("[Application] Error starting gomodoro server:", error);
-      }
+      await this.startServer(this.gql);
     }
 
     this.pomodoroService = new PomodoroService(this.gql);
@@ -67,6 +55,36 @@ export default class Application {
       } catch (error) {
         log.error("[Application] Error stopping gomodoro server:", error);
       }
+    }
+  }
+
+  private async startServer(gql: GraphQLService): Promise<void> {
+    const stopped = new AbortController();
+
+    const server = spawn(GOMODORO_CLI_PATH, ["serve"], {
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    this.gomodoroCLIProcess = server;
+
+    server.stderr.on("data", (chunk: Buffer) => {
+      log.error("[Application] gomodoro server:", chunk.toString().trimEnd());
+    });
+    server.on("error", (error) => {
+      log.error("[Application] Failed to start gomodoro server:", error);
+      stopped.abort();
+    });
+    server.on("exit", (code, signal) => {
+      log.info("[Application] gomodoro server exited:", { code, signal });
+      this.gomodoroCLIProcess = null;
+      stopped.abort();
+    });
+
+    const ready = await gql.waitUntilReady(
+      SERVER_START_TIMEOUT_MS,
+      stopped.signal,
+    );
+    if (!ready) {
+      log.error("[Application] gomodoro server did not become ready");
     }
   }
 

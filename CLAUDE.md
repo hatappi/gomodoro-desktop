@@ -14,6 +14,7 @@ Gomodoro Desktop is an Electron-based Pomodoro timer application that integrates
 - `npm run typecheck` - Run TypeScript compiler to check types without emitting files
 - `npm run lint` - Run ESLint on TypeScript/TSX files
 - `npm run format` - Check code formatting with Prettier
+- `npm test` - Run unit tests with Vitest
 
 ### GraphQL Code Generation
 

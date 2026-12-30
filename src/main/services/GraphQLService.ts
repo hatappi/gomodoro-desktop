@@ -12,6 +12,9 @@ import { createClient } from "graphql-ws";
 import WebSocket from "ws";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
+const MAX_RECONNECT_DELAY_MS = 5000;
+const SERVER_POLL_INTERVAL_MS = 200;
+
 export type GraphQLServiceOptions = {
   httpUrl: string;
   wsUrl: string;
@@ -55,6 +58,19 @@ export class GraphQLService {
     return false;
   }
 
+  /** Waits until the server responds. Returns false on timeout or abort. */
+  public async waitUntilReady(
+    timeoutMs: number,
+    signal?: AbortSignal,
+  ): Promise<boolean> {
+    const deadline = Date.now() + timeoutMs;
+    while (!signal?.aborted && Date.now() < deadline) {
+      if (await this.healthCheck()) return true;
+      await delay(SERVER_POLL_INTERVAL_MS);
+    }
+    return false;
+  }
+
   private createApolloClient(): ApolloClient<NormalizedCacheObject> {
     const httpLink = new HttpLink({
       uri: this.httpUrl,
@@ -67,7 +83,12 @@ export class GraphQLService {
           ? this.wsUrl
           : this.wsUrl.replace(/^http/, "ws"),
         webSocketImpl: WebSocket,
-        retryAttempts: 3,
+        // The server can be restarted at any time while the app is running, and
+        // a subscription that gives up is never created again.
+        retryAttempts: Infinity,
+        shouldRetry: () => true,
+        retryWait: (retries) =>
+          delay(Math.min(500 * 2 ** retries, MAX_RECONNECT_DELAY_MS)),
       }),
     );
 
