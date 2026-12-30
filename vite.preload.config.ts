@@ -6,7 +6,7 @@ export default defineConfig({
     lib: {
       entry: path.resolve(__dirname, "src/preload/preload.ts"),
       formats: ["cjs"],
-      fileName: () => "preload.js",
+      fileName: () => "preload.cjs",
     },
     outDir: ".vite/build",
     sourcemap: true,

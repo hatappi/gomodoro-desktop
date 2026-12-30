@@ -47,10 +47,10 @@ export default class PomodoroService {
 
   public async getCurrentPomodoro(): Promise<Pomodoro | null> {
     const data = await this.gql
-      .query<
-        CurrentPomodoroQuery,
-        CurrentPomodoroQueryVariables
-      >(CurrentPomodoroDocument, {} as CurrentPomodoroQueryVariables)
+      .query<CurrentPomodoroQuery, CurrentPomodoroQueryVariables>(
+        CurrentPomodoroDocument,
+        {} as CurrentPomodoroQueryVariables,
+      )
       .catch((error: unknown) => {
         if (
           error instanceof Error &&
