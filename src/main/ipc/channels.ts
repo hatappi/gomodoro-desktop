@@ -13,6 +13,12 @@ export const IPC_CHANNELS = {
   CREATE_TASK: "task:create",
   UPDATE_TASK: "task:update",
   DELETE_TASK: "task:delete",
+  GET_VERSION: "settings:get-version",
+  OPEN_LOG_FILE: "settings:open-log-file",
+  GET_UPDATE_STATUS: "update:get-status",
+  CHECK_FOR_UPDATES: "update:check",
+  RESTART_TO_UPDATE: "update:restart",
+  UPDATE_STATUS: "update:status",
 } as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS];

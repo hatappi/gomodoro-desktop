@@ -1,7 +1,8 @@
-import { BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { IPC_CHANNELS } from "./channels";
 import { GraphQLService } from "../services/GraphQLService";
 import PomodoroService from "../services/PomodoroService";
+import type UpdateService from "../services/UpdateService";
 import type { IpcResponse } from "../../shared/types/electron";
 import log from "electron-log/main";
 
@@ -34,6 +35,33 @@ async function withIpcErrorHandling<T>(
   } catch (error) {
     return handleIpcError(error) as IpcResponse<T>;
   }
+}
+
+export function registerSettingsIpcHandlers(
+  updateService: UpdateService,
+): void {
+  ipcMain.handle(IPC_CHANNELS.GET_VERSION, () =>
+    withIpcErrorHandling(async () => app.getVersion()),
+  );
+  ipcMain.handle(IPC_CHANNELS.OPEN_LOG_FILE, () =>
+    withIpcErrorHandling(async () => {
+      const { path } = log.transports.file.getFile();
+      const error = await shell.openPath(path);
+      if (error) {
+        log.error("Failed to open the log file:", error);
+        shell.showItemInFolder(path);
+      }
+    }),
+  );
+  ipcMain.handle(IPC_CHANNELS.GET_UPDATE_STATUS, () =>
+    withIpcErrorHandling(async () => updateService.getStatus()),
+  );
+  ipcMain.handle(IPC_CHANNELS.CHECK_FOR_UPDATES, () =>
+    withIpcErrorHandling(async () => updateService.check()),
+  );
+  ipcMain.handle(IPC_CHANNELS.RESTART_TO_UPDATE, () =>
+    withIpcErrorHandling(async () => updateService.restart()),
+  );
 }
 
 export function registerIpcHandlers(gql: GraphQLService): void {

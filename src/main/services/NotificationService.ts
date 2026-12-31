@@ -1,6 +1,7 @@
-import { app, BrowserWindow, Notification } from "electron";
+import { app, Notification } from "electron";
 import type { PomodoroPhase, PomodoroState } from "../../shared/types/gomodoro";
 import log from "electron-log/main";
+import { getMainWindow } from "../app/windows";
 
 export default class NotificationService {
   public notifyFinished(state: PomodoroState, phase: PomodoroPhase): void {
@@ -33,7 +34,7 @@ export default class NotificationService {
 
     const notification = new Notification({ title, body, silent: false });
     notification.on("click", () => {
-      const win = BrowserWindow.getAllWindows()[0];
+      const win = getMainWindow();
       if (!win) return;
 
       try {
