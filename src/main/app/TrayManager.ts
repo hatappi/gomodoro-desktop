@@ -198,7 +198,7 @@ export default class TrayManager {
       { type: "separator" },
       {
         label: "Settings…",
-        accelerator: "CommandOrControl+,",
+        accelerator: ",",
         click: () => showSettingsWindow(),
       },
       {
