@@ -39,11 +39,26 @@ const EMOJI_MAP = {
   LONG_BREAK: "🌴",
 } as const;
 
+const MAX_TASK_LABEL_LENGTH = 30;
+
+function taskLabel(title: string): string {
+  // Split by code point, because slicing the string can cut an emoji in half.
+  const chars = Array.from(title);
+  const label =
+    chars.length > MAX_TASK_LABEL_LENGTH
+      ? `${chars.slice(0, MAX_TASK_LABEL_LENGTH - 1).join("")}…`
+      : title;
+  // Electron drops a single "&" from menu labels.
+  return label.replaceAll("&", "&&");
+}
+
 export default class TrayManager {
   private tray: Tray | null = null;
   private currentStateLabel = "";
   private currentState: PomodoroState | null = null;
   private currentPhase: PomodoroPhase | null = null;
+  private currentPomodoroId: string | null = null;
+  private currentTaskTitle: string | null = null;
   private eventSubscription: (() => void) | null = null;
 
   constructor(
@@ -94,13 +109,18 @@ export default class TrayManager {
     const canReset = isFinished;
     const canChangeTask = isFinished;
 
-    const template: MenuItemConstructorOptions[] = [
-      {
-        label: "Show / Hide",
-        accelerator: "t",
-        click: () => this.toggleMainWindow(),
-      },
-    ];
+    const template: MenuItemConstructorOptions[] = [];
+    if (this.currentTaskTitle) {
+      template.push(
+        { label: taskLabel(this.currentTaskTitle), enabled: false },
+        { type: "separator" },
+      );
+    }
+    template.push({
+      label: "Show / Hide",
+      accelerator: "t",
+      click: () => this.toggleMainWindow(),
+    });
 
     const actionItems: MenuItemConstructorOptions[] = [];
     if (canStart) {
@@ -262,6 +282,7 @@ export default class TrayManager {
       this.setTrayTitle("");
     }
     this.setTrayTooltip();
+    this.updateTaskTitle(pomodoro);
 
     if (
       pomodoro &&
@@ -271,6 +292,31 @@ export default class TrayManager {
     ) {
       this.notificationService?.notifyFinished(pomodoro.state, pomodoro.phase);
     }
+  }
+
+  /** Loads the task title once per pomodoro, because events arrive every second. */
+  private updateTaskTitle(pomodoro: Pomodoro | null): void {
+    const pomodoroId = pomodoro?.id ?? null;
+    if (pomodoroId === this.currentPomodoroId) return;
+
+    this.currentPomodoroId = pomodoroId;
+    this.currentTaskTitle = null;
+    if (!pomodoro) return;
+
+    this.pomodoroService
+      .listTasks()
+      .then((tasks) => {
+        // Another pomodoro may have started in the meantime.
+        if (this.currentPomodoroId !== pomodoroId) return;
+
+        // The pomodoro can refer to a task that does not exist.
+        const task = tasks.find((t) => t.id === pomodoro.taskId);
+        this.currentTaskTitle = task?.title ?? null;
+        this.refreshMenu();
+      })
+      .catch((error) => {
+        log.error("[TrayManager] Failed to get the task title:", error);
+      });
   }
 
   private emojiFor(
