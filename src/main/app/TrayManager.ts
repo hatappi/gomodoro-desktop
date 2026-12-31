@@ -111,10 +111,10 @@ export default class TrayManager {
 
     const template: MenuItemConstructorOptions[] = [];
     if (this.currentTaskTitle) {
-      template.push({
-        label: taskLabel(this.currentTaskTitle),
-        enabled: false,
-      });
+      template.push(
+        { label: taskLabel(this.currentTaskTitle), enabled: false },
+        { type: "separator" },
+      );
     }
     template.push({
       label: "Show / Hide",

@@ -57,15 +57,17 @@ function startTray(listTasks: () => Promise<Task[]>) {
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-const firstItem = () =>
-  (setContextMenu.mock.lastCall?.[0] as MenuItemConstructorOptions[])[0];
+const menuItems = () =>
+  setContextMenu.mock.lastCall?.[0] as MenuItemConstructorOptions[];
+
+const firstItem = () => menuItems()[0];
 
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
 describe("task name in the tray menu", () => {
-  it("shows the current task as a disabled item at the top", async () => {
+  it("shows the current task above a separator at the top", async () => {
     const { emit } = startTray(async () => [
       task("task-2", "Other"),
       task("task-1", "Write a blog post"),
@@ -74,7 +76,11 @@ describe("task name in the tray menu", () => {
     emit(pomodoro());
     await flush();
 
-    expect(firstItem()).toEqual({ label: "Write a blog post", enabled: false });
+    expect(menuItems().slice(0, 3)).toEqual([
+      { label: "Write a blog post", enabled: false },
+      { type: "separator" },
+      expect.objectContaining({ label: "Show / Hide" }),
+    ]);
   });
 
   it.each([
