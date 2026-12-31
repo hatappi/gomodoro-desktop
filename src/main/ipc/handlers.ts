@@ -43,10 +43,15 @@ export function registerSettingsIpcHandlers(
   ipcMain.handle(IPC_CHANNELS.GET_VERSION, () =>
     withIpcErrorHandling(async () => app.getVersion()),
   );
-  ipcMain.handle(IPC_CHANNELS.SHOW_LOG_FILE, () =>
-    withIpcErrorHandling(async () =>
-      shell.showItemInFolder(log.transports.file.getFile().path),
-    ),
+  ipcMain.handle(IPC_CHANNELS.OPEN_LOG_FILE, () =>
+    withIpcErrorHandling(async () => {
+      const { path } = log.transports.file.getFile();
+      const error = await shell.openPath(path);
+      if (error) {
+        log.error("Failed to open the log file:", error);
+        shell.showItemInFolder(path);
+      }
+    }),
   );
   ipcMain.handle(IPC_CHANNELS.GET_UPDATE_STATUS, () =>
     withIpcErrorHandling(async () => updateService.getStatus()),

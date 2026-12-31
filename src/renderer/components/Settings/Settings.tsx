@@ -116,10 +116,10 @@ export default function Settings(): React.ReactElement {
           <Button
             size="small"
             variant="outlined"
-            onClick={() => void window.electronAPI.showLogFile()}
+            onClick={() => void window.electronAPI.openLogFile()}
             sx={{ flexShrink: 0 }}
           >
-            Show in Finder
+            Open Log
           </Button>
         </Row>
       </Stack>

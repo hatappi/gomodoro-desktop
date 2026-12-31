@@ -19,4 +19,4 @@ Download the latest release from [GitHub Releases](https://github.com/hatappi/go
 
 ## Updates and Logs
 
-Open **Settings…** from the menu bar icon to see the version, check for updates, and show the log file in Finder. Logs can include details of your setup, so check them before you attach them to an issue.
+Open **Settings…** from the menu bar icon to see the version, check for updates, and open the log file. macOS opens it in Console by default, which also shows new lines as they are written. Logs can include details of your setup, so check them before you attach them to an issue.

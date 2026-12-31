@@ -14,7 +14,7 @@ export const IPC_CHANNELS = {
   UPDATE_TASK: "task:update",
   DELETE_TASK: "task:delete",
   GET_VERSION: "settings:get-version",
-  SHOW_LOG_FILE: "settings:show-log-file",
+  OPEN_LOG_FILE: "settings:open-log-file",
   GET_UPDATE_STATUS: "update:get-status",
   CHECK_FOR_UPDATES: "update:check",
   RESTART_TO_UPDATE: "update:restart",

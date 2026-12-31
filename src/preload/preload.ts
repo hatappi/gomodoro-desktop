@@ -57,7 +57,7 @@ const api = {
 
   // Settings
   getVersion: () => invokeIpc<string>(IPC_CHANNELS.GET_VERSION),
-  showLogFile: () => invokeIpc<void>(IPC_CHANNELS.SHOW_LOG_FILE),
+  openLogFile: () => invokeIpc<void>(IPC_CHANNELS.OPEN_LOG_FILE),
   getUpdateStatus: () =>
     invokeIpc<UpdateStatus>(IPC_CHANNELS.GET_UPDATE_STATUS),
   checkForUpdates: () => invokeIpc<void>(IPC_CHANNELS.CHECK_FOR_UPDATES),

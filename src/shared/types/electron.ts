@@ -33,7 +33,7 @@ export interface ElectronAPI {
 
   // Settings
   getVersion: () => Promise<string>;
-  showLogFile: () => Promise<void>;
+  openLogFile: () => Promise<void>;
   getUpdateStatus: () => Promise<UpdateStatus>;
   checkForUpdates: () => Promise<void>;
   restartToUpdate: () => Promise<void>;
