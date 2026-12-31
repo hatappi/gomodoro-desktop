@@ -1,7 +1,7 @@
 {
   "name": "gomodoro-desktop",
   "productName": "Gomodoro",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "description": "My Electron application description",
   "main": ".vite/build/main.js",
   "volta": {
