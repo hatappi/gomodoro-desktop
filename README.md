@@ -16,3 +16,7 @@ Download the latest release from [GitHub Releases](https://github.com/hatappi/go
 1. Ensure the gomodoro CLI is installed and available in your PATH
 2. Install dependencies: `npm install`
 3. Start the application: `npm start`
+
+## Updates and Logs
+
+Open **Settings…** from the menu bar icon to see the version, check for updates, and show the log file in Finder. Logs can include details of your setup, so check them before you attach them to an issue.

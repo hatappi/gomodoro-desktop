@@ -4,6 +4,7 @@ import { contextBridge, ipcRenderer } from "electron";
 import { IPC_CHANNELS } from "../main/ipc/channels";
 import { Pomodoro, StartPomodoroParams, Task } from "../shared/types/gomodoro";
 import type { IpcResponse } from "../shared/types/electron";
+import type { UpdateStatus } from "../shared/types/update";
 
 function handleIpcResponse<T>(response: IpcResponse<T>): T {
   if (!response.success || response.error) {
@@ -53,6 +54,21 @@ const api = {
     invokeIpc<Task>(IPC_CHANNELS.UPDATE_TASK, input),
   deleteTask: (input: { taskId: string }) =>
     invokeIpc<boolean>(IPC_CHANNELS.DELETE_TASK, input),
+
+  // Settings
+  getVersion: () => invokeIpc<string>(IPC_CHANNELS.GET_VERSION),
+  showLogFile: () => invokeIpc<void>(IPC_CHANNELS.SHOW_LOG_FILE),
+  getUpdateStatus: () =>
+    invokeIpc<UpdateStatus>(IPC_CHANNELS.GET_UPDATE_STATUS),
+  checkForUpdates: () => invokeIpc<void>(IPC_CHANNELS.CHECK_FOR_UPDATES),
+  restartToUpdate: () => invokeIpc<void>(IPC_CHANNELS.RESTART_TO_UPDATE),
+  onUpdateStatus: (listener: (status: UpdateStatus) => void) => {
+    const handler = (_: unknown, status: UpdateStatus) => listener(status);
+    ipcRenderer.on(IPC_CHANNELS.UPDATE_STATUS, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.UPDATE_STATUS, handler);
+    };
+  },
 };
 
 contextBridge.exposeInMainWorld("electronAPI", api);

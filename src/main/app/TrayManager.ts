@@ -1,6 +1,5 @@
 import {
   app,
-  BrowserWindow,
   Menu,
   MenuItemConstructorOptions,
   Tray,
@@ -15,6 +14,7 @@ import type {
   PomodoroPhase,
 } from "../../shared/types/gomodoro";
 import log from "electron-log/main";
+import { getMainWindow, showSettingsWindow } from "./windows";
 
 interface PomodoroConfig {
   workDurationSec: number;
@@ -197,6 +197,11 @@ export default class TrayManager {
     template.push(
       { type: "separator" },
       {
+        label: "Settings…",
+        accelerator: "CommandOrControl+,",
+        click: () => showSettingsWindow(),
+      },
+      {
         label: "Quit",
         role: "quit",
         accelerator: "q",
@@ -213,13 +218,12 @@ export default class TrayManager {
   }
 
   private toggleMainWindow(): void {
-    const windows = BrowserWindow.getAllWindows();
-    if (windows.length === 0) {
-      log.warn("[TrayManager] No windows available to toggle");
+    const win = getMainWindow();
+    if (!win) {
+      log.warn("[TrayManager] No window available to toggle");
       return;
     }
 
-    const win = windows[0];
     if (win.isFocused()) {
       win.hide();
     } else {
@@ -229,13 +233,12 @@ export default class TrayManager {
   }
 
   private showTaskManagerAndWindow(): void {
-    const windows = BrowserWindow.getAllWindows();
-    if (windows.length === 0) {
-      log.warn("[TrayManager] No windows available to show");
+    const win = getMainWindow();
+    if (!win) {
+      log.warn("[TrayManager] No window available to show");
       return;
     }
 
-    const win = windows[0];
     // Send event to renderer to show task manager
     win.webContents.send(IPC_CHANNELS.SHOW_TASK_MANAGER);
     // Then show and focus the window

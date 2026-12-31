@@ -1,4 +1,5 @@
 import type { Pomodoro, StartPomodoroParams, Task } from "./gomodoro";
+import type { UpdateStatus } from "./update";
 
 export type IpcResponse<T = unknown> = {
   success: boolean;
@@ -29,6 +30,14 @@ export interface ElectronAPI {
   createTask: (input: { title: string }) => Promise<Task>;
   updateTask: (input: { taskId: string; title: string }) => Promise<Task>;
   deleteTask: (input: { taskId: string }) => Promise<boolean>;
+
+  // Settings
+  getVersion: () => Promise<string>;
+  showLogFile: () => Promise<void>;
+  getUpdateStatus: () => Promise<UpdateStatus>;
+  checkForUpdates: () => Promise<void>;
+  restartToUpdate: () => Promise<void>;
+  onUpdateStatus: (listener: (status: UpdateStatus) => void) => () => void;
 }
 
 declare global {
